@@ -1,0 +1,9 @@
+openpyxl
+mcp
+google-genai
+python-dotenv
+fastapi
+uvicorn
+httpx
+google-auth
+requests

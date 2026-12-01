@@ -1,0 +1,34 @@
+# 在 NAS 的 Container Manager（群暉）或 Container Station（威聯通）建立專案時使用
+version: "3.8"   # 相容 DSM 6／7.1 內建的舊版 docker-compose
+
+services:
+  bot:
+    build: .
+    container_name: co2-line-bot
+    restart: unless-stopped          # NAS 開機或程式當掉時自動重新啟動
+    env_file: .env
+    environment:
+      - LINE_BOT_HOST=0.0.0.0
+      - LINE_BOT_PORT=8000
+      - TZ=Asia/Taipei
+      - TANKER_EXCEL_DIR=/app/tanker_excel
+      - GOOGLE_SERVICE_ACCOUNT_FILE=/app/secrets/google_sa.json
+    volumes:
+      - ./database:/app/database          # SQLite 資料庫
+      - ./price_excel:/app/price_excel    # 價格 Excel、槽車客戶對照表（在辦公室電腦改這裡的檔案）
+      # 槽車日報表、每月拉料噸數所在的 NAS 資料夾，唯讀掛載（機器人不會修改這些檔案）
+      # 在 .env 設定 TANKER_HOST_DIR、PICKUP_HOST_DIR
+      - ${TANKER_HOST_DIR:-./tanker_excel}:/app/tanker_excel/日報表:ro
+      - ${PICKUP_HOST_DIR:-./pickup_excel}:/app/tanker_excel/拉料:ro
+      # Google 服務帳戶金鑰（讀訂單本子用），放在 secrets/google_sa.json
+      - ./secrets:/app/secrets:ro
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: co2-line-ngrok
+    restart: unless-stopped
+    depends_on:
+      - bot
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: http bot:8000 --url=https://${NGROK_DOMAIN}

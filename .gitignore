@@ -1,0 +1,37 @@
+
+# API 金鑰與環境設定
+.env
+
+# Python 虛擬環境
+.venv/
+
+# Python 快取
+__pycache__/
+*.pyc
+
+# SQLite 資料庫
+database/
+
+# 員工 Excel
+staff_excel/
+
+# 整合 Excel
+output/
+
+# 客戶價格表（含客戶實際單價，不可上傳）
+price_excel/
+Claude outputs/
+
+# 槽車日報表（公司出貨資料，不可上傳）
+tanker_excel/
+
+# Google 服務帳戶金鑰、手動下載的訂單本子
+secrets/
+order_excel/
+
+# 舊版備份、測試檔
+*_backup.py
+*_old.py
+hello.py
+~$*
+pickup_excel/

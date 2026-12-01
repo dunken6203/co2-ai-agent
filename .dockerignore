@@ -1,0 +1,12 @@
+.env
+database/
+price_excel/
+staff_excel/
+output/
+Claude outputs/
+__pycache__/
+*.pyc
+*_backup.py
+agent_gemini_old.py
+secrets/
+order_excel/
