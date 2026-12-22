@@ -10,7 +10,10 @@ from datetime import date
 from pathlib import PurePath
 
 from docx import Document as open_docx
+from docx.oxml.ns import qn
 from docx.table import Table
+from docx.text.paragraph import Paragraph
+from lxml import etree
 from pypdf import PdfReader
 
 from .config import Settings
@@ -73,19 +76,73 @@ def _markdown_sections(text: str) -> list[tuple[None, str, str]]:
     return parts
 
 
+def _docx_text(node) -> str:
+    """段落文字，包含 python-docx 不讀的文字方塊與方程式（規格書常用方程式打 × 和分數）。"""
+    if not isinstance(node.tag, str):
+        return ""
+    name = etree.QName(node).localname
+    if name == "t":
+        return node.text or ""
+    if name in ("br", "cr"):
+        return "\n"
+    if name == "tab":
+        return " " if etree.QName(node.getparent()).localname == "r" else ""
+    if name == "Fallback":          # 文字方塊的舊版相容副本，內容重複
+        return ""
+    children = [_docx_text(child) for child in node]
+    if name == "f":                 # 方程式的分數
+        return "/".join(filter(None, children))
+    if name == "p" and any(True for _ in node.iterancestors(qn("w:txbxContent"))):
+        return "".join(children) + "\n"
+    return "".join(children)
+
+
+def _docx_blocks(container):
+    """依序取出段落與表格，包含內容控制項裡面的。"""
+    for child in container:
+        if child.tag in (qn("w:p"), qn("w:tbl")):
+            yield child
+        elif child.tag == qn("w:sdt"):
+            content = child.find(qn("w:sdtContent"))
+            if content is not None:
+                yield from _docx_blocks(content)
+
+
+def _docx_table(table: Table) -> list[str]:
+    """每列一行；儲存格裡的內層表格接在該列後面，各自成行。"""
+    lines, seen = [], set()
+    for row in table.rows:
+        cells, nested = [], []
+        for cell in row.cells:
+            texts = [_docx_text(b) for b in _docx_blocks(cell._tc) if b.tag == qn("w:p")]
+            cells.append(" ".join(" ".join(texts).split()))
+            if cell._tc not in seen:     # 合併的儲存格會重複出現
+                seen.add(cell._tc)
+                for inner in _docx_blocks(cell._tc):
+                    if inner.tag == qn("w:tbl"):
+                        nested += _docx_table(Table(inner, cell))
+        if any(cells):
+            lines.append(" | ".join(cells))
+        lines += nested
+    return lines
+
+
 def _docx_sections(data: bytes) -> list[tuple[None, str, str]]:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         if sum(i.file_size for i in archive.infolist()) > MAX_DOCX_UNPACKED:
             raise IngestError("Word 檔解壓縮後太大")
+    document = open_docx(io.BytesIO(data))
     parts, title, lines = [], "", []
-    for item in open_docx(io.BytesIO(data)).iter_inner_content():
-        if isinstance(item, Table):
-            lines += [" | ".join(c.text.strip() for c in row.cells) for row in item.rows]
+    for block in _docx_blocks(document.element.body):
+        if block.tag == qn("w:tbl"):
+            lines += _docx_table(Table(block, document))
             continue
-        if item.style is not None and item.style.name.startswith("Heading") and item.text.strip():
+        text = _docx_text(block).strip()
+        style = Paragraph(block, document).style
+        if style is not None and style.name.startswith("Heading") and text:
             parts.append((None, title, "\n".join(lines)))
-            title, lines = item.text.strip(), []
-        lines.append(item.text)
+            title, lines = text, []
+        lines.append(text)
     parts.append((None, title, "\n".join(lines)))
     return parts
 

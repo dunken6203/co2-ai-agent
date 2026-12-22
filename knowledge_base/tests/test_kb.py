@@ -4,6 +4,8 @@ import sqlite3
 import httpx
 import pytest
 from docx import Document
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 from fastapi.testclient import TestClient
 
 from kb import auth, llm, transfer
@@ -294,6 +296,29 @@ def test_extract_docx_big5_and_sections():
     assert extract("a.txt", "冷凝器".encode("cp950"))[0][2] == "冷凝器"
     with pytest.raises(IngestError):
         extract("a.docx", b"not a zip")
+
+
+def test_docx_nested_tables_equations_and_text_boxes():
+    doc = Document()
+    outer = doc.add_table(1, 1).cell(0, 0)
+    inner = outer.add_table(2, 3)
+    for cell, text in zip(inner.rows[0].cells, ("型號", "A1", "B2")):
+        cell.text = text
+    inner.cell(1, 1).merge(inner.cell(1, 2))
+    inner.cell(1, 0).text = "尺寸"
+    math = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+    inner.cell(1, 1).paragraphs[0]._p.append(parse_xml(
+        f'<m:oMath xmlns:m="{math}"><m:f><m:num><m:r><m:t>3</m:t></m:r></m:num>'
+        "<m:den><m:r><m:t>4</m:t></m:r></m:den></m:f><m:r><m:t>×6m</m:t></m:r></m:oMath>"))
+    doc.add_paragraph()._p.append(parse_xml(
+        f'<w:r {nsdecls("w")}><w:pict><w:txbxContent><w:p><w:r><w:t>方塊文字</w:t></w:r></w:p>'
+        "</w:txbxContent></w:pict></w:r>"))
+    buffer = io.BytesIO()
+    doc.save(buffer)
+    (_, _, text), = extract("a.docx", buffer.getvalue())
+    assert "型號 | A1 | B2" in text
+    assert "尺寸 | 3/4×6m | 3/4×6m" in text
+    assert text.count("方塊文字") == 1
 
 
 def test_split_text_keeps_everything():
