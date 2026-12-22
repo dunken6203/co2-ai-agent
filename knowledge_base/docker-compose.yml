@@ -1,0 +1,18 @@
+# 給日後的 NAS 或其他 Docker 主機使用；個人電腦直接執行 start.bat 即可。
+# 第一次先建立管理員：docker compose run --rm kb python -m kb add-user <帳號> --admin
+services:
+  kb:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - KB_DATA_DIR=/data
+      - KB_HOST=0.0.0.0
+      - KB_PORT=8100
+    volumes:
+      - ./data:/data
+    ports:
+      # 預設只有主機本身連得到；要給內網使用時改成 "8100:8100"，並設定 KB_ALLOWED_HOSTS
+      - "127.0.0.1:8100:8100"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

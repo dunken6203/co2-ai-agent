@@ -44,3 +44,7 @@ python agent_gemini.py        # 在終端機對話測試
 - `.env`、`secrets/`（Google 服務帳戶金鑰）、資料庫與所有 Excel 資料夾都在 `.gitignore` 中。
 - Google 服務帳戶只授予試算表與雲端硬碟中繼資料的唯讀權限。
 - LINE Bot 驗證簽章，且只回應白名單中的使用者。
+
+## AI 知識庫
+
+文件問答的個人版知識庫在 [knowledge_base/](knowledge_base/README.md)，與查價助手各自獨立執行。

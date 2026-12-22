@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 知識庫</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main id="login" hidden>
+  <form id="login-form" class="narrow">
+    <h1>AI 知識庫</h1>
+    <label>帳號<input name="username" autocomplete="username" required></label>
+    <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>登入</button>
+    <p class="error" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <strong>AI 知識庫</strong>
+    <nav>
+      <button type="button" data-view="ask" aria-current="page">提問</button>
+      <button type="button" data-view="docs">文件</button>
+    </nav>
+    <span id="who"></span>
+    <button type="button" id="logout" class="plain">登出</button>
+  </header>
+  <p id="edition" hidden>個人版：只放公開資料或你自己的資料，不要放公司文件。</p>
+
+  <main id="view-ask">
+    <form id="ask-form">
+      <label for="question">想查什麼？</label>
+      <textarea id="question" name="question" rows="3" maxlength="1000" required></textarea>
+      <div class="fields">
+        <label>回答方式<select name="engine"></select></label>
+        <label>知識庫<select name="library_id"><option value="">全部</option></select></label>
+        <label>設備編號<input name="equipment_id" placeholder="不限"></label>
+        <label>客戶編號<input name="customer_id" placeholder="不限"></label>
+      </div>
+      <p id="engine-note" class="muted"></p>
+      <button>送出</button>
+      <p class="error" role="alert"></p>
+    </form>
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <main id="view-docs" hidden>
+    <details id="upload-box">
+      <summary>上傳文件</summary>
+      <form id="upload-form">
+        <label>檔案（PDF、Word、Markdown、純文字）<input type="file" name="file" accept=".pdf,.docx,.md,.txt" required></label>
+        <label>文件名稱<input name="title" required maxlength="200"></label>
+        <div class="fields">
+          <label>知識庫<select name="library_id" required></select></label>
+          <label>類型<select name="doc_type"></select></label>
+          <label>文件更新日期<input type="date" name="updated_on" required></label>
+          <label>機密等級<select name="confidentiality"><option>一般</option><option>機密</option></select></label>
+          <label>設備編號<input name="equipment_id" placeholder="沒有可留空" maxlength="50"></label>
+          <label>客戶編號<input name="customer_id" placeholder="沒有可留空" maxlength="50"></label>
+        </div>
+        <label id="confirm-row" class="check" hidden><input type="checkbox" name="not_company" value="true">我確認這不是公司文件，也不含客戶資料或價格</label>
+        <button>上傳</button>
+        <p class="error" role="alert"></p>
+      </form>
+    </details>
+    <p class="muted">文件上傳後預設不可上雲。勾選「可上雲」後，雲端 AI 才能引用它。</p>
+    <p class="error" id="docs-error" role="alert"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>文件</th><th>知識庫</th><th>設備／客戶</th><th>更新日期</th><th>等級</th><th>可上雲</th><th></th></tr></thead>
+        <tbody id="doc-rows"></tbody>
+      </table>
+    </div>
+    <p id="no-docs" hidden>還沒有文件。先上傳一份，再回到「提問」。</p>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
