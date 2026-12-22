@@ -143,7 +143,7 @@ def create_app(settings: Settings) -> FastAPI:
                customer_id: Annotated[str, Form()] = "", equipment_id: Annotated[str, Form()] = "",
                not_company: Annotated[bool, Form()] = False):
         if settings.edition == "personal" and not not_company:
-            raise HTTPException(400, "個人版不可放公司文件，請先勾選確認")
+            raise HTTPException(400, "個人版只能放公開資料或自己的資料，請先勾選確認")
         limit = settings.max_upload_mb * 1024 * 1024
         data = file.file.read(limit + 1)
         if len(data) > limit:

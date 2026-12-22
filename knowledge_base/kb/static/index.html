@@ -27,7 +27,7 @@
     <span id="who"></span>
     <button type="button" id="logout" class="plain">登出</button>
   </header>
-  <p id="edition" hidden>個人版：只放公開資料或你自己的資料，不要放公司文件。</p>
+  <p id="edition" hidden>個人版：只放公開資料或你自己的資料，不要放公司內部文件。</p>
 
   <main id="view-ask">
     <form id="ask-form">
@@ -60,7 +60,7 @@
           <label>設備編號<input name="equipment_id" placeholder="沒有可留空" maxlength="50"></label>
           <label>客戶編號<input name="customer_id" placeholder="沒有可留空" maxlength="50"></label>
         </div>
-        <label id="confirm-row" class="check" hidden><input type="checkbox" name="not_company" value="true">我確認這不是公司文件，也不含客戶資料或價格</label>
+        <label id="confirm-row" class="check" hidden><input type="checkbox" name="not_company" value="true">我確認這是公開資料或我自己的資料，不含公司內部文件、客戶資料或價格</label>
         <button>上傳</button>
         <p class="error" role="alert"></p>
       </form>
