@@ -1,0 +1,8 @@
+# 匯入的資料、報告與 Excel 都不可上傳（這個 repo 是公開的）
+data/
+*.db
+*.xls*
+*.csv
+.venv/
+__pycache__/
+.pytest_cache/
