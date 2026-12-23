@@ -35,3 +35,6 @@ order_excel/
 hello.py
 ~$*
 pickup_excel/
+
+# 任何 Excel 都不上傳（含 BOM：進貨單價與廠商）
+*.xls*
